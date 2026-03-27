@@ -80,3 +80,13 @@ This produces columns: `timestamp`, `level`, `source`, `text`.
 Lines that do not match (e.g. continuation lines or stack traces) are stored as raw text in the last column, keeping them visible and searchable.
 
 Open *Patterns > Manage Patterns* to add and test patterns. A brief **Saved ✓** confirmation appears in the window after each successful save.
+
+## AI Log Analysis
+
+LogViewer integrates with OpenAI to summarise and explain log content.
+
+1. Go to *AI > AI Setup* and enter your OpenAI API key and preferred model (defaults to `gpt-4o-mini`)
+2. Select rows in the grid, then open *View > Log Analysis* to send the selection to the model
+3. The analysis panel shows a streamed response alongside the log grid
+
+API keys are stored in `%APPDATA%\LogViewer\ai_config.json` and never leave the local machine except for requests to the configured OpenAI endpoint.
