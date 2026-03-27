@@ -1,0 +1,9 @@
+## Build output
+LogViewer/obj/
+LogViewer/bin/
+
+## Visual Studio
+**/.vs/
+
+## Claude Code
+**/.claude/

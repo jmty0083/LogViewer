@@ -1,0 +1,68 @@
+name: Build and Release LogViewer
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+
+  build:
+
+    strategy:
+      matrix:
+        configuration: [Release]
+
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v4
+
+    - name: Install .NET Core
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Setup MSBuild.exe
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Restore dependencies
+      run: dotnet restore LogViewer.slnx
+
+    - name: Generate version
+      id: version
+      run: |
+        $date = Get-Date -Format "yyyy.MM.dd"
+        $run = $env:GITHUB_RUN_NUMBER
+        $version = "$date.$run"
+        echo "version=$version" >> $env:GITHUB_OUTPUT
+
+    - name: Publish
+      run: |
+        dotnet publish LogViewer/LogViewer.csproj `
+          -c Release `
+          -r win-x64 `
+          --self-contained true `
+          -p:PublishSingleFile=true `
+          -p:IncludeNativeLibrariesForSelfExtract=true `
+          -p:EnableCompressionInSingleFile=true `
+          -p:DebugType=None `
+          -p:DebugSymbols=false `
+          -p:Version=${{ steps.version.outputs.version }} `
+          -p:FileVersion=${{ steps.version.outputs.version }} `
+          -p:AssemblyVersion=${{ steps.version.outputs.version }} `
+          -o publish
+
+    - name: Zip output
+      run: Compress-Archive publish/* LogViewer-${{ steps.version.outputs.version }}.zip
+
+    - name: Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: daily-${{ steps.version.outputs.version }}
+        name: Regular Build ${{ steps.version.outputs.version }}
+        files: LogViewer-${{ steps.version.outputs.version }}.zip
